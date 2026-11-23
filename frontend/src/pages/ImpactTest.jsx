@@ -27,6 +27,7 @@ const ImpactTest = () => {
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDisa, setSelectedDisa] = useState('');
+  const [selectedDateCode, setSelectedDateCode] = useState('');
   const [showSaveConfirm, setShowSaveConfirm] = useState(false);
   const [selectedNotches, setSelectedNotches] = useState([]);
   const [formData, setFormData] = useState({
@@ -109,9 +110,15 @@ const ImpactTest = () => {
     });
   };
 
-  const fetchRecords = async (query = searchTerm, disa = selectedDisa) => {
+  const fetchRecords = async (query = searchTerm, disa = selectedDisa, dateCode = selectedDateCode) => {
     try {
-      const res = await axios.get('/api/impact-test/search', { params: { q: query, disa: disa || undefined } });
+      const res = await axios.get('/api/impact-test/search', {
+        params: {
+          q: query,
+          disa: disa || undefined,
+          dateCode: dateCode ? dateCode.trim() : undefined
+        }
+      });
       const data = res.data.content ?? res.data;
       setRecords(sortByCreatedAtDesc(data));
       setHofPendingCount((data || []).filter(r => r.status === 'HOF_APPROVED').length);
@@ -124,10 +131,10 @@ const ImpactTest = () => {
 
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
-      fetchRecords(searchTerm, selectedDisa);
+      fetchRecords(searchTerm, selectedDisa, selectedDateCode);
     }, 500);
     return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm, selectedDisa]);
+  }, [searchTerm, selectedDisa, selectedDateCode]);
 
   const isOutOfRange = (val, min, max) => {
     if (val === undefined || val === null || val === '') return false;
@@ -442,6 +449,14 @@ const ImpactTest = () => {
             <option value="DISA III">DISA III</option>
             <option value="DISA IV">DISA IV</option>
           </select>
+          <input
+            type="text"
+            placeholder="Date Code..."
+            value={selectedDateCode}
+            onChange={(e) => setSelectedDateCode(e.target.value)}
+            className="form-control"
+            style={{ width: '130px', height: '38px', fontSize: '13px' }}
+          />
           {(user?.role?.toUpperCase()?.includes('HOF') || user?.role?.toUpperCase()?.includes('ADMIN') || user?.role?.toUpperCase()?.includes('USER') || user?.role?.toUpperCase()?.includes('QC')) && (
             <button className="btn btn-primary" onClick={() => setShowForm(!showForm)}>
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -41,11 +41,12 @@ public class QcRegisterController {
     public ResponseEntity<PageResponse<QcRegister>> search(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String disa,
+            @RequestParam(required = false) String dateCode,
             @RequestParam(required = false) String createdBy,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
         Page<QcRegister> result = service.search(
-                q, disa, createdBy, PageRequest.of(page, size, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"))));
+                q, disa, dateCode, createdBy, PageRequest.of(page, size, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"))));
         return ResponseEntity.ok(PageResponse.of(result));
     }
 

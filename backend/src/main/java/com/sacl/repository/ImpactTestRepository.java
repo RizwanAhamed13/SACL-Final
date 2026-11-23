@@ -27,6 +27,7 @@ public interface ImpactTestRepository extends JpaRepository<ImpactTest, Long> {
            " LOWER(r.dateCode) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
            " LOWER(r.disa) LIKE LOWER(CONCAT('%', :search, '%'))) AND " +
            "(:disa IS NULL OR :disa = '' OR LOWER(r.disa) = LOWER(:disa)) AND " +
+           "(:dateCode IS NULL OR :dateCode = '' OR LOWER(r.dateCode) LIKE LOWER(CONCAT('%', :dateCode, '%'))) AND " +
            "(:createdBy IS NULL OR r.createdBy = :createdBy)")
-    Page<ImpactTest> searchByKeyword(@Param("search") String search, @Param("disa") String disa, @Param("createdBy") String createdBy, Pageable pageable);
+    Page<ImpactTest> searchByKeyword(@Param("search") String search, @Param("disa") String disa, @Param("dateCode") String dateCode, @Param("createdBy") String createdBy, Pageable pageable);
 }

@@ -43,10 +43,11 @@ public class MicroStructureService {
         return repository.findAll(pageable);
     }
 
-    public Page<MicroStructureAnalysis> search(String keyword, String disa, String createdBy, Pageable pageable) {
+    public Page<MicroStructureAnalysis> search(String keyword, String disa, String dateCode, String createdBy, Pageable pageable) {
         String searchParam = (keyword == null) ? "" : keyword;
         String disaParam = (disa == null || disa.isBlank()) ? null : disa;
-        return repository.searchByKeyword(searchParam, disaParam, createdBy, pageable);
+        String dateCodeParam = (dateCode == null || dateCode.isBlank()) ? null : dateCode;
+        return repository.searchByKeyword(searchParam, disaParam, dateCodeParam, createdBy, pageable);
     }
 
     @Transactional
