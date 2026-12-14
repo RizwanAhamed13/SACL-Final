@@ -309,11 +309,16 @@ const expandLocationValues = (records, type) => {
           });
         } else {
           // Micro/Tensile have flat location structure: {TRA: {...fields...}, SBA: {...fields...}}
-          expanded.push({
+          const expandedRow = {
             ...r,
             location,
             ...data,
-          });
+          };
+          if (type === 'tensile') {
+            expandedRow.barDiaMm = data.barDiaMm ?? r.barDiaMm;
+            expandedRow.gaugeLengthMm = data.gaugeLengthMm ?? r.gaugeLengthMm;
+          }
+          expanded.push(expandedRow);
         }
       });
     } catch (e) {

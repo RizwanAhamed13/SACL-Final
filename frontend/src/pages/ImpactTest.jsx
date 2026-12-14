@@ -822,7 +822,7 @@ const ImpactTest = () => {
                                 </td>
                                 <td rowSpan={rowCount} style={{ whiteSpace: 'nowrap' }}>
                                     <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
-                                    {((user?.role?.toUpperCase()?.includes('HOF') && (r.status || 'QC_ENTRY') === 'QC_ENTRY') || user?.role?.toUpperCase()?.includes('ADMIN') || user?.role?.toUpperCase()?.includes('HOD') || r.createdBy === user?.username || r.createdBy === user?.employeeId || r.createdBy === user?.fullName) && (
+                                    {((user?.role?.toUpperCase()?.includes('HOF') && (r.status || 'QC_ENTRY') === 'QC_ENTRY') || (user?.role?.toUpperCase()?.includes('QC') && (r.status || 'QC_ENTRY') === 'QC_ENTRY') || user?.role?.toUpperCase()?.includes('ADMIN') || user?.role?.toUpperCase()?.includes('HOD') || r.createdBy === user?.username || r.createdBy === user?.employeeId || r.createdBy === user?.fullName) && (
                                       <button className="btn btn-primary btn-sm" onClick={() => openEdit(r)} style={{ padding: '0.2rem 0.6rem', fontSize: '12px', background: 'var(--color-primary)', border: 'none' }}>
                                         Edit
                                       </button>

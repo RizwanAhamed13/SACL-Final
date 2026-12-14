@@ -203,6 +203,12 @@ const MicroTensile = () => {
           Object.keys(parsed[loc]).forEach(k => {
             flatLocData[`${loc}_${k}`] = parsed[loc][k];
           });
+          if (flatLocData[`${loc}_barDiaMm`] == null && record.barDiaMm) {
+            flatLocData[`${loc}_barDiaMm`] = record.barDiaMm;
+          }
+          if (flatLocData[`${loc}_gaugeLengthMm`] == null && record.gaugeLengthMm) {
+            flatLocData[`${loc}_gaugeLengthMm`] = record.gaugeLengthMm;
+          }
         });
       } catch (e) { console.error("Error parsing locationValues", e); }
     }
@@ -280,6 +286,8 @@ const MicroTensile = () => {
         const locationValues = {};
         activeLocations.forEach(loc => {
           locationValues[loc] = {
+            barDiaMm: formData[`${loc}_barDiaMm`] || null,
+            gaugeLengthMm: formData[`${loc}_gaugeLengthMm`] || null,
             maxLoadKn: formData[`${loc}_maxLoadKn`] || null,
             yieldLoadKn: formData[`${loc}_yieldLoadKn`] || null,
             tensileStrength: formData[`${loc}_tensileStrength`] || null,
@@ -292,6 +300,8 @@ const MicroTensile = () => {
         payload.mechLocation = activeLocations.join(',');
         
         const firstLoc = activeLocations[0];
+        payload.barDiaMm = formData[`${firstLoc}_barDiaMm`] || null;
+        payload.gaugeLengthMm = formData[`${firstLoc}_gaugeLengthMm`] || null;
         payload.maxLoadKn = formData[`${firstLoc}_maxLoadKn`] || null;
         payload.yieldLoadKn = formData[`${firstLoc}_yieldLoadKn`] || null;
         payload.tensileStrength = formData[`${firstLoc}_tensileStrength`] || null;
@@ -696,10 +706,10 @@ const MicroTensile = () => {
                               <td rowSpan={rowCount}><strong>{dash(r.item)}</strong></td>
                               <td rowSpan={rowCount}>{dash(r.dateCode)}</td>
                               <td rowSpan={rowCount} style={{ fontSize: '12px' }}>{dash(r.disa)}</td>
-                              <td rowSpan={rowCount} style={{ fontSize: '12px' }}>{dash(r.barDiaMm)}</td>
-                              <td rowSpan={rowCount} style={{ fontSize: '12px' }}>{dash(r.gaugeLengthMm)}</td>
                             </>
                           )}
+                          <td style={{ fontSize: '12px' }}>{dash(vals.barDiaMm ?? r.barDiaMm)}</td>
+                          <td style={{ fontSize: '12px' }}>{dash(vals.gaugeLengthMm ?? r.gaugeLengthMm)}</td>
                           <td style={{ fontWeight: 600, color: '#4b5563', fontSize: '12px' }}>{loc}</td>
                           <td style={{ fontSize: '12px' }}>{dash(vals.maxLoadKn)}</td>
                           <td style={{ fontSize: '12px' }}>{dash(vals.yieldLoadKn)}</td>
@@ -748,7 +758,7 @@ const MicroTensile = () => {
                               </td>
                               <td rowSpan={rowCount} style={{ whiteSpace: 'nowrap' }}>
                                   <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
-                                  {((user?.role?.toUpperCase()?.includes('HOF') && (r.status || 'QC_ENTRY') === 'QC_ENTRY') || user?.role?.toUpperCase()?.includes('ADMIN') || user?.role?.toUpperCase()?.includes('HOD') || r.createdBy === user?.username || r.createdBy === user?.employeeId || r.createdBy === user?.fullName) && (
+                                  {((user?.role?.toUpperCase()?.includes('HOF') && (r.status || 'QC_ENTRY') === 'QC_ENTRY') || (user?.role?.toUpperCase()?.includes('QC') && (r.status || 'QC_ENTRY') === 'QC_ENTRY') || user?.role?.toUpperCase()?.includes('ADMIN') || user?.role?.toUpperCase()?.includes('HOD') || r.createdBy === user?.username || r.createdBy === user?.employeeId || r.createdBy === user?.fullName) && (
                                     <button className="btn btn-primary btn-sm" onClick={() => openEdit(r)} style={{ padding: '0.2rem 0.6rem', fontSize: '12px', background: 'var(--color-primary)', border: 'none' }}>
                                       Edit
                                     </button>

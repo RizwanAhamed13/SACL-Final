@@ -70,7 +70,7 @@ public class MicroStructureController {
         return ResponseEntity.ok(java.util.Map.of("approved", count, "message", count + " records approved"));
     }
 
-    @PreAuthorize("hasAnyRole('USER','HOF','HOD','ADMIN')")
+    @PreAuthorize("hasAnyRole('USER','QC','HOF','HOD','ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<MicroStructureAnalysis> update(@PathVariable Long id, @Valid @RequestBody MicroStructureAnalysis entry) {
         entry.setId(id);
