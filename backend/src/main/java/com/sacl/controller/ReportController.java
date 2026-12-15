@@ -171,6 +171,12 @@ public class ReportController {
                          r.getDateCode() != null && equalsTrimmed(r.getDateCode(), cleanDateCode))
             .collect(Collectors.toList());
 
+        // 4. Fetch Impact records (matching Part Name & Date Code)
+        List<ImpactTest> impactRecords = impactRepo.findAll().stream()
+            .filter(r -> r.getPartName() != null && equalsTrimmed(r.getPartName(), cleanPartName) &&
+                         r.getDateCode() != null && equalsTrimmed(r.getDateCode(), cleanDateCode))
+            .collect(Collectors.toList());
+
         // Chemistry values lists
         List<String> listC = new ArrayList<>();
         List<String> listSi = new ArrayList<>();
@@ -179,6 +185,8 @@ public class ReportController {
         List<String> listS = new ArrayList<>();
         List<String> listCu = new ArrayList<>();
         List<String> listCr = new ArrayList<>();
+        List<String> listSn = new ArrayList<>();
+        List<String> listMg = new ArrayList<>();
 
         for (QcRegister r : qcRecords) {
             if (hasValue(r.getCompositionC())) listC.add(r.getCompositionC());
@@ -188,12 +196,18 @@ public class ReportController {
             if (hasValue(r.getCompositionS())) listS.add(r.getCompositionS());
             if (hasValue(r.getCompositionCu())) listCu.add(r.getCompositionCu());
             if (hasValue(r.getCompositionCr())) listCr.add(r.getCompositionCr());
+            if (hasValue(r.getCompositionSn())) listSn.add(r.getCompositionSn());
+            if (hasValue(r.getCompositionMgFirst())) listMg.add(r.getCompositionMgFirst());
+            if (hasValue(r.getCompositionMgLast())) listMg.add(r.getCompositionMgLast());
         }
 
         // Microstructure values
         List<String> graphiteTypes = new ArrayList<>();
         List<String> listSize = new ArrayList<>();
         List<String> listFerrite = new ArrayList<>();
+        List<String> listNodularity = new ArrayList<>();
+        List<String> listNoduleCount = new ArrayList<>();
+        List<String> listPearlite = new ArrayList<>();
 
         for (MicroStructureAnalysis r : microRecords) {
             if (hasValue(r.getGraphiteType())) graphiteTypes.add(r.getGraphiteType());
@@ -204,6 +218,15 @@ public class ReportController {
             if (hasValue(r.getFerritePercent())) listFerrite.add(r.getFerritePercent());
             if (r.getFerritePercentMin() != null) listFerrite.add(r.getFerritePercentMin().toString());
             if (r.getFerritePercentMax() != null) listFerrite.add(r.getFerritePercentMax().toString());
+
+            if (hasValue(r.getNodularityPercent())) listNodularity.add(r.getNodularityPercent());
+            if (hasValue(r.getCountNosPerMm2())) listNoduleCount.add(r.getCountNosPerMm2());
+            if (r.getCountNosPerMm2Min() != null) listNoduleCount.add(r.getCountNosPerMm2Min().toString());
+            if (r.getCountNosPerMm2Max() != null) listNoduleCount.add(r.getCountNosPerMm2Max().toString());
+
+            if (hasValue(r.getPearlitePercent())) listPearlite.add(r.getPearlitePercent());
+            if (r.getPearlitePercentMin() != null) listPearlite.add(r.getPearlitePercentMin().toString());
+            if (r.getPearlitePercentMax() != null) listPearlite.add(r.getPearlitePercentMax().toString());
             
             // Extract from JSON locationValues if present
             extractJsonValues(r.getLocationValues(), "size", listSize);
@@ -212,14 +235,53 @@ public class ReportController {
             extractJsonValues(r.getLocationValues(), "ferritePercent", listFerrite);
             extractJsonValues(r.getLocationValues(), "ferritePercentMin", listFerrite);
             extractJsonValues(r.getLocationValues(), "ferritePercentMax", listFerrite);
+            extractJsonValues(r.getLocationValues(), "nodularityPercent", listNodularity);
+            extractJsonValues(r.getLocationValues(), "countNosPerMm2", listNoduleCount);
+            extractJsonValues(r.getLocationValues(), "countNosPerMm2Min", listNoduleCount);
+            extractJsonValues(r.getLocationValues(), "countNosPerMm2Max", listNoduleCount);
+            extractJsonValues(r.getLocationValues(), "pearlitePercent", listPearlite);
+            extractJsonValues(r.getLocationValues(), "pearlitePercentMin", listPearlite);
+            extractJsonValues(r.getLocationValues(), "pearlitePercentMax", listPearlite);
         }
 
         // Tensile values
         List<String> listTensile = new ArrayList<>();
+        List<String> listYield02 = new ArrayList<>();
+        List<String> listYield05 = new ArrayList<>();
+        List<String> listElongation = new ArrayList<>();
         for (MicroTensileTest r : tensileRecords) {
             if (hasValue(r.getTensileStrength())) listTensile.add(r.getTensileStrength());
+            if (hasValue(r.getYieldStrength02())) listYield02.add(r.getYieldStrength02());
+            if (hasValue(r.getYieldStrength05())) listYield05.add(r.getYieldStrength05());
+            if (hasValue(r.getElongationPercent())) listElongation.add(r.getElongationPercent());
             // Extract from JSON locationValues if present
             extractJsonValues(r.getLocationValues(), "tensileStrength", listTensile);
+            extractJsonValues(r.getLocationValues(), "yieldStrength02", listYield02);
+            extractJsonValues(r.getLocationValues(), "yieldStrength05", listYield05);
+            extractJsonValues(r.getLocationValues(), "elongationPercent", listElongation);
+        }
+
+        // Impact values (Un-notched & U-notched)
+        List<String> listImpactUnnotch = new ArrayList<>();
+        List<String> listImpactUnotch = new ArrayList<>();
+        for (ImpactTest r : impactRecords) {
+            if (hasValue(r.getLocationValues())) {
+                extractImpactJsonValues(r.getLocationValues(), "Unnotch", listImpactUnnotch);
+                extractImpactJsonValues(r.getLocationValues(), "Unotch", listImpactUnotch);
+            } else {
+                String notch = r.getNotchType() != null ? r.getNotchType().trim().toLowerCase() : "";
+                List<String> target = null;
+                if (notch.contains("unnotch") || notch.contains("un-notch")) {
+                    target = listImpactUnnotch;
+                } else if (notch.contains("unotch") || notch.contains("u-notch")) {
+                    target = listImpactUnotch;
+                }
+                if (target != null) {
+                    if (hasValue(r.getObservedValue1())) target.add(r.getObservedValue1());
+                    if (hasValue(r.getObservedValue2())) target.add(r.getObservedValue2());
+                    if (hasValue(r.getObservedValue3())) target.add(r.getObservedValue3());
+                }
+            }
         }
 
         // Calculate min/max observed
@@ -230,9 +292,19 @@ public class ReportController {
         Double[] minMaxS = getMinMaxOfStrings(listS);
         Double[] minMaxCu = getMinMaxOfStrings(listCu);
         Double[] minMaxCr = getMinMaxOfStrings(listCr);
+        Double[] minMaxSn = getMinMaxOfStrings(listSn);
+        Double[] minMaxMg = getMinMaxOfStrings(listMg);
         Double[] minMaxSize = getMinMaxOfStrings(listSize);
         Double[] minMaxFerrite = getMinMaxOfStrings(listFerrite);
+        Double[] minMaxNodularity = getMinMaxOfStrings(listNodularity);
+        Double[] minMaxNoduleCount = getMinMaxOfStrings(listNoduleCount);
+        Double[] minMaxPearlite = getMinMaxOfStrings(listPearlite);
         Double[] minMaxTensile = getMinMaxOfStrings(listTensile);
+        Double[] minMaxYield02 = getMinMaxOfStrings(listYield02);
+        Double[] minMaxYield05 = getMinMaxOfStrings(listYield05);
+        Double[] minMaxElongation = getMinMaxOfStrings(listElongation);
+        Double[] minMaxImpactUnnotch = getMinMaxOfStrings(listImpactUnnotch);
+        Double[] minMaxImpactUnotch = getMinMaxOfStrings(listImpactUnotch);
 
         // Deduplicate and join graphite types
         String observedGraphite = graphiteTypes.stream()
@@ -250,10 +322,20 @@ public class ReportController {
         observedValues.put("s", minMaxMap(minMaxS));
         observedValues.put("cu", minMaxMap(minMaxCu));
         observedValues.put("cr", minMaxMap(minMaxCr));
+        observedValues.put("sn", minMaxMap(minMaxSn));
+        observedValues.put("mg", minMaxMap(minMaxMg));
         observedValues.put("graphiteType", observedGraphite);
         observedValues.put("size", minMaxMap(minMaxSize));
         observedValues.put("ferritePercent", minMaxMap(minMaxFerrite));
+        observedValues.put("nodularity", minMaxMap(minMaxNodularity));
+        observedValues.put("noduleCount", minMaxMap(minMaxNoduleCount));
+        observedValues.put("pearlitePercent", minMaxMap(minMaxPearlite));
         observedValues.put("tensileStrength", minMaxMap(minMaxTensile));
+        observedValues.put("yieldStrength02", minMaxMap(minMaxYield02));
+        observedValues.put("yieldStrength05", minMaxMap(minMaxYield05));
+        observedValues.put("elongationPercent", minMaxMap(minMaxElongation));
+        observedValues.put("impactUnnotch", minMaxMap(minMaxImpactUnnotch));
+        observedValues.put("impactUnotch", minMaxMap(minMaxImpactUnotch));
 
         // Generate deterministic report number and issue date
         int reportNo = Math.abs((partName + "_" + dateCode).hashCode()) % 10000;
@@ -326,6 +408,39 @@ public class ReportController {
                         com.fasterxml.jackson.databind.JsonNode valNode = locationNode.get(fieldKey);
                         if (!valNode.isNull()) {
                             targetList.add(valNode.asText());
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // ignore
+        }
+    }
+
+    private void extractImpactJsonValues(String json, String targetNotchKey, List<String> targetList) {
+        if (json == null || json.trim().isEmpty()) return;
+        try {
+            com.fasterxml.jackson.databind.JsonNode root = objectMapper.readTree(json);
+            if (root.isObject()) {
+                java.util.Iterator<Map.Entry<String, com.fasterxml.jackson.databind.JsonNode>> locs = root.fields();
+                while (locs.hasNext()) {
+                    com.fasterxml.jackson.databind.JsonNode locNode = locs.next().getValue();
+                    if (locNode.isObject()) {
+                        java.util.Iterator<Map.Entry<String, com.fasterxml.jackson.databind.JsonNode>> notches = locNode.fields();
+                        while (notches.hasNext()) {
+                            Map.Entry<String, com.fasterxml.jackson.databind.JsonNode> notchEntry = notches.next();
+                            String notchName = notchEntry.getKey().replace("-", "").trim();
+                            if (notchName.equalsIgnoreCase(targetNotchKey)) {
+                                com.fasterxml.jackson.databind.JsonNode valObj = notchEntry.getValue();
+                                if (valObj.isObject()) {
+                                    for (String k : new String[]{"v1", "v2", "v3", "observedValue1", "observedValue2", "observedValue3"}) {
+                                        if (valObj.has(k) && !valObj.get(k).isNull()) {
+                                            String txt = valObj.get(k).asText();
+                                            if (hasValue(txt)) targetList.add(txt);
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
